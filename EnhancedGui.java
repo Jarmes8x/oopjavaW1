@@ -360,29 +360,11 @@ class EnhancedFrame extends JFrame {
 
     // Custom panel for drawing the grid
     class GridPanel extends JPanel {
-        private static final int CELL_SIZE = 25;
         private static final int MARGIN = 30;
 
         public GridPanel() {
-            setPreferredSize(new Dimension(
-                COLS * CELL_SIZE + 2 * MARGIN,
-                ROWS * CELL_SIZE + 2 * MARGIN
-            ));
             setBackground(Color.WHITE);
-            
-            // Add mouse listener for cell selection
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    int col = (e.getX() - MARGIN) / CELL_SIZE;
-                    int row = (e.getY() - MARGIN) / CELL_SIZE;
-                    
-                    if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
-                        double value = gasData[row][col];
-                        statusLabel.setText(String.format("Cell [%d,%d]: %.1f%%", row, col, value));
-                    }
-                }
-            });
+            setLayout(null); // Use absolute positioning
         }
 
         @Override
@@ -391,73 +373,47 @@ class EnhancedFrame extends JFrame {
             Graphics2D g2d = (Graphics2D) g;
             g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            // Draw filled cells with colors based on data
+            int cellWidth = (getWidth() - 2 * MARGIN) / COLS;
+            int cellHeight = (getHeight() - 2 * MARGIN) / ROWS;
+
             for (int row = 0; row < ROWS; row++) {
                 for (int col = 0; col < COLS; col++) {
-                    int x = MARGIN + col * CELL_SIZE;
-                    int y = MARGIN + row * CELL_SIZE;
-                    
-                    // Determine color based on gas density value
+                    int x = MARGIN + col * cellWidth;
+                    int y = MARGIN + row * cellHeight;
+
                     Color cellColor = getColorForValue(gasData[row][col]);
                     g2d.setColor(cellColor);
-                    g2d.fillRect(x, y, CELL_SIZE, CELL_SIZE);
-                    
-                    // Draw cell border
+                    g2d.fillRect(x, y, cellWidth, cellHeight);
+
                     g2d.setColor(Color.GRAY);
-                    g2d.drawRect(x, y, CELL_SIZE, CELL_SIZE);
-                }
-            }
-            
-            // Draw grid labels
-            g2d.setColor(Color.BLACK);
-            g2d.setFont(new Font("Arial", Font.PLAIN, 10));
-            
-            // Column labels
-            for (int col = 0; col < COLS; col++) {
-                if (col % 5 == 0) { // Show every 5th label to avoid crowding
-                    int x = MARGIN + col * CELL_SIZE + CELL_SIZE / 2;
-                    g2d.drawString(String.valueOf(col), x - 5, MARGIN - 5);
-                }
-            }
-            
-            // Row labels
-            for (int row = 0; row < ROWS; row++) {
-                if (row % 5 == 0) {
-                    int y = MARGIN + row * CELL_SIZE + CELL_SIZE / 2;
-                    g2d.drawString(String.valueOf(row), 5, y + 3);
+                    g2d.drawRect(x, y, cellWidth, cellHeight);
                 }
             }
         }
 
         private Color getColorForValue(double value) {
-            // Clamp value between 0 and 100
-            int v = (int)Math.max(0, Math.min(100, value));
+            int v = (int) Math.max(0, Math.min(100, value));
             return getGradientColor(v);
         }
 
-        // Static for use in legend
         public static Color getGradientColor(int value) {
-            // 0-100: blue (low) -> green -> yellow -> red (high)
             float ratio = value / 100f;
             if (ratio < 0.33f) {
-                // Blue to Green
                 float t = ratio / 0.33f;
-                int r = (int)(0   + t * (0   - 0));
-                int g = (int)(128 + t * (255 - 128));
-                int b = (int)(255 + t * (0   - 255));
+                int r = (int) (0 + t * (0 - 0));
+                int g = (int) (128 + t * (255 - 128));
+                int b = (int) (255 + t * (0 - 255));
                 return new Color(r, g, b);
             } else if (ratio < 0.66f) {
-                // Green to Yellow
                 float t = (ratio - 0.33f) / 0.33f;
-                int r = (int)(0   + t * (255 - 0));
+                int r = (int) (0 + t * (255 - 0));
                 int g = 255;
                 int b = 0;
                 return new Color(r, g, b);
             } else {
-                // Yellow to Red
                 float t = (ratio - 0.66f) / 0.34f;
                 int r = 255;
-                int g = (int)(255 - t * 255);
+                int g = (int) (255 - t * 255);
                 int b = 0;
                 return new Color(r, g, b);
             }
