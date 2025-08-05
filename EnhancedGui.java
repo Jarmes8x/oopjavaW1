@@ -1,9 +1,8 @@
 import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import java.io.*;
 import java.util.Random;
+import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class EnhancedGui {
     public static void main(String[] args) {
@@ -224,6 +223,7 @@ class EnhancedFrame extends JFrame {
         minLabel = new JLabel();
         sumLabel = new JLabel();
         fileLabel = new JLabel();
+
         avgLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         maxLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         minLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -234,9 +234,10 @@ class EnhancedFrame extends JFrame {
         statsPanel.add(maxLabel);
         statsPanel.add(minLabel);
         statsPanel.add(sumLabel);
-        statsPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        statsPanel.add(Box.createRigidArea(new Dimension(0, 10)));//0 10
         statsPanel.add(fileLabel);
-
+      
+        
         eastPanel.add(statsPanel);
 
         add(eastPanel, BorderLayout.EAST);
@@ -251,7 +252,8 @@ class EnhancedFrame extends JFrame {
         int count = 0;
         boolean isRow = (rowIdx >= 0 && rowIdx < ROWS);
         if (isRow) {
-            for (int j = 0; j < COLS; j++) {
+            for (int j = 0; j < COLS; j++) { 
+          
                 double v = gasData[rowIdx][j];
                 sum += v;
                 if (v < min) min = v;
@@ -270,12 +272,18 @@ class EnhancedFrame extends JFrame {
             }
         }
         double avg = count > 0 ? sum / count : 0;
-        String prefix = isRow ? String.format("(Row %d)", rowIdx) : "(All)";
+        String prefix = isRow ? String.format("(Row %d)", rowIdx) : "All ";
         avgLabel.setText(String.format("%s Average: %.1f%%", prefix, avg));
         maxLabel.setText(String.format("%s Maximum: %.1f%%", prefix, max));
         minLabel.setText(String.format("%s Minimum: %.1f%%", prefix, min));
         sumLabel.setText(String.format("%s Total: %.1f%%", prefix, sum));
         fileLabel.setText(String.format("Source: %s", loadedFileName));
+        //setFont
+        avgLabel.setFont(new Font("Average", Font.BOLD, 12   ));
+        maxLabel.setFont(new Font("Maximum", Font.BOLD, 12));
+        minLabel.setFont(new Font("Minimum", Font.BOLD, 12));   
+        sumLabel.setFont(new Font("Total", Font.BOLD, 12));
+        fileLabel.setFont(new Font("Source", Font.ITALIC, 10));
     }
 
     private JPanel createLegendItem(String text, Color color, String description) {
