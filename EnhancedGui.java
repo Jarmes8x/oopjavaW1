@@ -125,7 +125,11 @@ class EnhancedFrame extends JFrame {
         JButton okButton = createOkButton();
         statusLabel = new JLabel("Ready");
         statusLabel.setForeground(new Color(70, 130, 180));
-
+        Font setFont = new Font("SansSerif", Font.PLAIN ,16);
+        //สร้าง font เพื่อกำหนดรูปแบบ font ขนาด : Font.PLAIN คือการกำหนดว่าตัวอักษรจะเอียงหรือตัวหนา ในที่นี้คือปกติ
+        
+        statusLabel.setFont(setFont);
+        //เพิ่มรูปแบบ font เข้าไปใน Label
         southPanel.add(fileButton);
         southPanel.add(new JLabel("Depth:"));
         southPanel.add(depthField);
